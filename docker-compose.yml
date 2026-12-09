@@ -1,16 +1,18 @@
 services:
   punkmcp:
-    image: ghcr.io/alxiw/punkmcp:latest
+    # For local development, use `build`.
+    # On VPS, comment out `build` and uncomment `image` (built by GitHub Actions).
     build:
       context: .
       args:
         VERSION: ${VERSION:-dev}
+    # image: ghcr.io/alxiw/punkmcp:${IMAGE_TAG:-latest}
     container_name: punkmcp
     restart: unless-stopped
     environment:
       MCP_TRANSPORT: http
       MCP_ADDR: :8080
-      # Internal Docker service URL when running alongside PunkAPI on punk_net.
+      # Internal Docker service URL when running alongside PunkAPI on punknet.
       # Use https://punkapi.dev when running PunkMCP standalone.
       PUNKAPI_BASE_URL: http://punkapi:8000
       CACHE_TTL: 24h
@@ -18,3 +20,9 @@ services:
       # Bind to localhost only; expose externally via Nginx reverse proxy.
       - "127.0.0.1:8080:8080"
     mem_limit: 64m
+    networks:
+      - punknet
+
+networks:
+  punknet:
+    external: true
